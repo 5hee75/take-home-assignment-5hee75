@@ -11,7 +11,7 @@ export default async function ToolsPage() {
 
   return (
     <>
-      <AppHeader />
+      <AppHeader role="teacher" />
       <ToolList
         tools={data.tools ?? []}
         teacherName={data?.teacherName}

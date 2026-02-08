@@ -8,8 +8,8 @@ export default async function AdminPage() {
   const { response, data } = await fetchAdminData();
 
   if (response.status === 401) redirect("/login");
-  if (response.status === 403) return <NoAccess />;
-  
+  if (response.status === 403) redirect("/tools");
+
   if (!response.ok) redirect("/error");
 
   return (
