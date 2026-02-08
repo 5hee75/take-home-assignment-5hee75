@@ -34,15 +34,22 @@ export async function GET() {
       .maybeSingle();
 
     if (!admin) {
-      return NextResponse.json({ error: "Teacher access required" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Teacher access required" },
+        { status: 403 },
+      );
     }
   }
 
   const { data: tools, error: toolsError } = await supabase
     .from("tools")
     .select(
-      "id, name, description, created_at, updated_at, teacher_tools ( disabled, teacher_id )",
-    );
+      "id, name, description, created_at, updated_at, teacher_tools!inner ( disabled, teacher_id )",
+    )
+    .eq("teacher_tools.teacher_id", teacher?.id ?? null)
+    .or("disabled.is.null,disabled.eq.false", {
+      foreignTable: "teacher_tools",
+    }); // We want to keep both "FALSE" and "NULL" disabled values
 
   if (toolsError) {
     return NextResponse.json({ error: toolsError.message }, { status: 500 });
@@ -50,7 +57,7 @@ export async function GET() {
 
   return NextResponse.json({
     tools: tools ?? [],
-    teacherName: teacher?.name || 'All Teachers',
+    teacherName: teacher?.name || "All Teachers",
     organizationName: teacher?.organizations?.name ?? "Your Organization",
     teacherActive: teacher?.active ?? true,
   });
