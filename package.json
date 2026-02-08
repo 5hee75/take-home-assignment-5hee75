@@ -11,7 +11,17 @@
     "db:stop": "npx supabase stop",
     "db:migrate": "npx supabase db push --local --include-all",
     "db:reset": "npx supabase db reset --local",
-    "db:gen:types": "npx supabase gen types typescript --local > apps/magic-dash/src/types/supabase.ts"
+    "db:gen:types": "npx supabase gen types typescript --local > apps/magic-dash/src/types/supabase.ts",
+    "test": "jest"
   },
-  "packageManager": "pnpm@10.14.0"
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "ts-node": "^10.9.2"
+  },
+  "packageManager": "pnpm@10.14.0",
+  "dependencies": {
+    "next": "15.3.3"
+  }
 }
