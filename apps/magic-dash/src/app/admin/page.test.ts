@@ -1,23 +1,22 @@
 import { redirect } from "next/navigation";
 import { fetchAdminData } from "@/lib/admin";
 import AdminPage from "./page";
+import { vi } from "vitest";
 
-jest.mock("next/navigation", () => ({
-  redirect: jest.fn(),
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
 }));
 
-jest.mock("@/lib/admin", () => ({
-  fetchAdminData: jest.fn(),
+vi.mock("@/lib/admin", () => ({
+  fetchAdminData: vi.fn(),
 }));
 
-const mockRedirect = redirect as jest.MockedFunction<typeof redirect>;
-const mockFetchAdminData = fetchAdminData as jest.MockedFunction<
-  typeof fetchAdminData
->;
+const mockRedirect = vi.mocked(redirect);
+const mockFetchAdminData = vi.mocked(fetchAdminData);
 
 describe("Admin page", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockRedirect.mockImplementation(() => {
       throw new Error("NEXT_REDIRECT");
     });
