@@ -44,3 +44,5 @@ Next, create a new admin/actions.ts which will let the admin set one or more gra
 
 Don't do any UI updates at this time - just do the server actions and write tests to make sure the join tables are being managed properly.
 ```
+
+> The "replace teacher/tool grade level assignments" is done in a DB function. This is to ensure the delete and insert is done in a single transaction and will be applied atomically, so that we don't have partial delete or insert and inconsistent data. The Supabase client doesn't expose transaction behavior directly, but RPC works great for this.
