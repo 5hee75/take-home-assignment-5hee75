@@ -1,5 +1,6 @@
 "use server";
 
+import { getCurrentUserProfile } from "@/lib/user";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -26,26 +27,10 @@ export async function login(formData: FormData) {
     redirect("/error");
   }
 
-  const { data: admin } = await client
-    .from("admins")
-    .select("id")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { role } = await getCurrentUserProfile(client, userId);
 
-  if (admin) {
-    redirect("/admin");
-  }
-
-  const { data: teacher } = await client
-    .from("teachers")
-    .select("id")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (teacher) {
-    redirect("/tools");
-  }
-
+  if (role === "admin") redirect("/admin");
+  if (role === "teacher") redirect("/tools");
   redirect("/admin");
 }
 
@@ -70,25 +55,9 @@ export async function signup(formData: FormData) {
     redirect("/error");
   }
 
-  const { data: admin } = await client
-    .from("admins")
-    .select("id")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { role } = await getCurrentUserProfile(client, userId);
 
-  if (admin) {
-    redirect("/admin");
-  }
-
-  const { data: teacher } = await client
-    .from("teachers")
-    .select("id")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (teacher) {
-    redirect("/tools");
-  }
-
+  if (role === "admin") redirect("/admin");
+  if (role === "teacher") redirect("/tools");
   redirect("/admin");
 }

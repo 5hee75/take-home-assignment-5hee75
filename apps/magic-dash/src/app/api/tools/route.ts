@@ -1,3 +1,4 @@
+import { getCurrentUserProfile } from "@/lib/user";
 import { createClient } from "@/utils/server";
 import { NextResponse } from "next/server";
 
@@ -16,40 +17,43 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data: teacher, error: teacherError } = await supabase
-    .from("teachers")
-    .select("id, name, active, organization_id, organizations ( name )")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { role, profile } = await getCurrentUserProfile(supabase, user.id);
 
-  if (teacherError) {
-    return NextResponse.json({ error: teacherError.message }, { status: 500 });
+  if (!role || !profile) {
+    return NextResponse.json(
+      { error: "Teacher or admin access required" },
+      { status: 403 },
+    );
   }
 
-  if (!teacher) {
-    const { data: admin } = await supabase
-      .from("admins")
-      .select("id, name, organization_id, organizations ( id, name )")
-      .eq("user_id", user.id)
-      .maybeSingle();
+  if (role === "admin") {
+    const { data: tools, error: toolsError } = await supabase
+      .from("tools")
+      .select("id, name, description, created_at, updated_at")
+      .order("name");
 
-    if (!admin) {
-      return NextResponse.json(
-        { error: "Teacher access required" },
-        { status: 403 },
-      );
+    if (toolsError) {
+      return NextResponse.json({ error: toolsError.message }, { status: 500 });
     }
+
+    return NextResponse.json({
+      tools: (tools ?? []).map((t) => ({ ...t, teacher_tools: null })),
+      teacherName: "All Teachers",
+      organizationName: profile.organizationName,
+      teacherActive: true,
+    });
   }
 
+  // Teacher: return tools filtered by teacher_id and disabled flag
   const { data: tools, error: toolsError } = await supabase
     .from("tools")
     .select(
       "id, name, description, created_at, updated_at, teacher_tools!inner ( disabled, teacher_id )",
     )
-    .eq("teacher_tools.teacher_id", teacher?.id ?? null)
+    .eq("teacher_tools.teacher_id", profile.id)
     .or("disabled.is.null,disabled.eq.false", {
       foreignTable: "teacher_tools",
-    }); // We want to keep both "FALSE" and "NULL" disabled values
+    });
 
   if (toolsError) {
     return NextResponse.json({ error: toolsError.message }, { status: 500 });
@@ -57,8 +61,8 @@ export async function GET() {
 
   return NextResponse.json({
     tools: tools ?? [],
-    teacherName: teacher?.name || "All Teachers",
-    organizationName: teacher?.organizations?.name ?? "Your Organization",
-    teacherActive: teacher?.active ?? true,
+    teacherName: profile.name,
+    organizationName: profile.organizationName,
+    teacherActive: profile.active ?? true,
   });
 }

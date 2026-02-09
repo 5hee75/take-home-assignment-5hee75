@@ -1,4 +1,3 @@
-import { AppHeader } from "@/app/components/AppHeader";
 import { fetchAdminData } from "@/lib/admin";
 import { redirect } from "next/navigation";
 import { NoAccess } from "./NoAccess";
@@ -13,12 +12,9 @@ export default async function AdminPage() {
   if (!response.ok) redirect("/error");
 
   return (
-    <>
-      <AppHeader />
-      <TeacherList
-        teachers={data?.teachers ?? []}
-        organizationName={data?.organizationName}
-      />
-    </>
+    <TeacherList
+      teachers={data?.teachers ?? []}
+      organizationName={data?.organizationName}
+    />
   );
 }

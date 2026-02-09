@@ -9,4 +9,6 @@ time-spent:
 
 TASK 1
 
-> Spent longer than I'd like to admit trying to get Jest to work, but I have to move on. It really didn't like the monorepo setup with class-variance-authority. I'll leave the tests that I've written, so at least it's clear what the idea was.
+> Spent longer than I'd like to admit trying to get Jest to work, but it had some nasty issues. It really didn't like the monorepo setup with class-variance-authority. I was able to finally get it working with Vitest instead! I won't add this to my "time spent" as it was a good refresh on testing in Next.js haha.
+
+> I didn't like the way resolving a users "role" was driven my checking two tables - `teachers` and `admins` and then branching business logic in each API. It also didn't lend well to permissions on the frontend. So I'm creating a new API to return the users profile info, including their role, to share via a context on the FE. This will make it much nicer to toggle nav, control some API behavior, and manage other features.

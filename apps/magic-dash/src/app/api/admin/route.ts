@@ -1,3 +1,4 @@
+import { getCurrentUserProfile } from "@/lib/user";
 import { createClient } from "@/utils/server";
 import { NextResponse } from "next/server";
 
@@ -16,24 +17,19 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data: admin, error: adminError } = await supabase
-    .from("admins")
-    .select("id, name, organization_id, organizations ( id, name )")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { role, profile } = await getCurrentUserProfile(supabase, user.id);
 
-  if (adminError) {
-    return NextResponse.json({ error: adminError.message }, { status: 500 });
-  }
-
-  if (!admin) {
-    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  if (role !== "admin" || !profile) {
+    return NextResponse.json(
+      { error: "Admin access required" },
+      { status: 403 },
+    );
   }
 
   const { data: teachers, error: teachersError } = await supabase
     .from("teachers")
     .select("id, name, active, organization_id")
-    .eq("organization_id", admin.organization_id)
+    .eq("organization_id", profile.organizationId)
     .order("name");
 
   if (teachersError) {
@@ -41,8 +37,13 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    admin,
+    admin: {
+      id: profile.id,
+      name: profile.name,
+      organization_id: profile.organizationId,
+      organizations: { id: profile.organizationId, name: profile.organizationName },
+    },
     teachers: teachers ?? [],
-    organizationName: admin.organizations?.name ?? "Your Organization",
+    organizationName: profile.organizationName,
   });
 }

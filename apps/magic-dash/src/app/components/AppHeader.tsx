@@ -1,13 +1,13 @@
 "use client";
 
+import { useCurrentUser } from "@/app/contexts/UserContext";
 import { Button, Form } from "@magic-dash/ui";
 import Link from "next/link";
 
-type AppHeaderProps = {
-  role?: "admin" | "teacher";
-};
+export function AppHeader() {
+  const currentUser = useCurrentUser();
+  const role = currentUser?.role ?? null;
 
-export function AppHeader({ role = "admin" }: AppHeaderProps) {
   return (
     <header className="w-full border-b border-black px-4 py-3">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-6">
