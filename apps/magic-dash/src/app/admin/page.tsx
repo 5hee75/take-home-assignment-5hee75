@@ -13,8 +13,8 @@ export default async function AdminPage({
   const gradeCodes = parseGradeCodes(params.grades);
   const { response, data } = await fetchAdminData(gradeCodes);
 
-  // if (response.status === 401) redirect("/login");
-  // if (response.status === 403) redirect("/tools");
+  if (response.status === 401) redirect("/login");
+  if (response.status === 403) redirect("/tools");
 
   if (!response.ok) redirect("/error");
 

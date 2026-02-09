@@ -13,7 +13,7 @@ export default async function ToolsPage({
   const gradeCodes = parseGradeCodes(params.grades);
   const { response, data } = await fetchToolsData(gradeCodes);
 
-  // if (response.status === 401) redirect("/login");
+  if (response.status === 401) redirect("/login");
   if (!response.ok) redirect("/error");
 
   return (
