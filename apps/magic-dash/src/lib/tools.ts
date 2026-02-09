@@ -15,17 +15,22 @@ export type ToolsData = {
       teacher_id: string | null;
     }> | null;
   }>;
-}
+};
 
 const defaultToolsData: ToolsData = {
-  teacherName: '',
-  organizationName: '',
+  teacherName: "",
+  organizationName: "",
   teacherActive: true,
   tools: [],
 };
 
-export async function fetchToolsData() {
-  const response = await request('api/tools');
-  const data: ToolsData = response.ok ? await response.json() : defaultToolsData;
+export async function fetchToolsData(gradeCodes?: string[]) {
+  const url = gradeCodes?.length
+    ? `api/tools?grades=${encodeURIComponent(gradeCodes.join(","))}`
+    : "api/tools";
+  const response = await request(url);
+  const data: ToolsData = response.ok
+    ? await response.json()
+    : defaultToolsData;
   return { response, data };
 }

@@ -32,7 +32,7 @@ describe("setToolGrades", () => {
       error: null,
     });
 
-    const result = await setToolGrades("tool-1", ["grade-1"]);
+    const result = await setToolGrades("tool-1", ["k"]);
 
     expect(result).toEqual({ error: "Unauthorized" });
     expect(mockRpc).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("setToolGrades", () => {
       },
     });
 
-    const result = await setToolGrades("tool-1", ["grade-1"]);
+    const result = await setToolGrades("tool-1", ["k"]);
 
     expect(result).toEqual({ error: "Admin access required" });
     expect(mockRpc).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("setToolGrades", () => {
     });
     mockGetCurrentUserProfile.mockResolvedValue({ role: null, profile: null });
 
-    const result = await setToolGrades("tool-1", ["grade-1"]);
+    const result = await setToolGrades("tool-1", ["k"]);
 
     expect(result).toEqual({ error: "Admin access required" });
     expect(mockRpc).not.toHaveBeenCalled();
@@ -87,17 +87,17 @@ describe("setToolGrades", () => {
       },
     });
 
-    const result = await setToolGrades("tool-123", ["grade-a", "grade-b"]);
+    const result = await setToolGrades("tool-123", ["k", "1"]);
 
     expect(result).toEqual({ success: true });
     expect(mockRpc).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledWith("set_tool_grades", {
       p_tool_id: "tool-123",
-      p_grade_ids: ["grade-a", "grade-b"],
+      p_grade_codes: ["k", "1"],
     });
   });
 
-  it("calls rpc with empty grade_ids when admin clears all grades", async () => {
+  it("calls rpc with empty grade codes when admin clears all grades", async () => {
     mockGetUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
@@ -117,7 +117,7 @@ describe("setToolGrades", () => {
     expect(result).toEqual({ success: true });
     expect(mockRpc).toHaveBeenCalledWith("set_tool_grades", {
       p_tool_id: "tool-456",
-      p_grade_ids: [],
+      p_grade_codes: [],
     });
   });
 
@@ -137,7 +137,7 @@ describe("setToolGrades", () => {
     });
     mockRpc.mockResolvedValue({ error: { message: "DB error" } });
 
-    const result = await setToolGrades("tool-1", ["grade-1"]);
+    const result = await setToolGrades("tool-1", ["k"]);
 
     expect(result).toEqual({ error: "DB error" });
   });

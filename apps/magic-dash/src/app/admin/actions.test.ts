@@ -117,7 +117,7 @@ describe("setTeacherGrades", () => {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
-  it("calls rpc with teacher_id and grade_ids when admin and teacher in org", async () => {
+  it("calls rpc with teacher_id and grade_codes when admin and teacher in org", async () => {
     mockGetUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
@@ -142,7 +142,7 @@ describe("setTeacherGrades", () => {
     expect(mockRpc).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledWith("set_teacher_grades", {
       p_teacher_id: "teacher-123",
-      p_grade_ids: ["grade-a", "grade-b"],
+      p_grade_codes: ["grade-a", "grade-b"],
     });
   });
 

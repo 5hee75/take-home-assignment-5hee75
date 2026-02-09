@@ -297,11 +297,11 @@ export type Database = {
     Functions: {
       insert_user: { Args: { user_email: string }; Returns: string }
       set_teacher_grades: {
-        Args: { p_grade_ids: string[]; p_teacher_id: string }
+        Args: { p_grade_codes: string[]; p_teacher_id: string }
         Returns: undefined
       }
       set_tool_grades: {
-        Args: { p_grade_ids: string[]; p_tool_id: string }
+        Args: { p_grade_codes: string[]; p_tool_id: string }
         Returns: undefined
       }
     }

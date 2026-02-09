@@ -1,8 +1,20 @@
 import { getCurrentUserProfile } from "@/lib/user";
 import { createClient } from "@/utils/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+function parseGradeCodes(request: NextRequest): string[] {
+  const gradesParam = request.nextUrl.searchParams.get("grades");
+  if (!gradesParam || !gradesParam.trim()) return [];
+  return gradesParam
+    .split(",")
+    .map((c) => c.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+const TOOLS_SELECT =
+  "id, name, description, created_at, updated_at, tool_grades ( grade_id, grades ( code ) )";
+
+export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -26,11 +38,22 @@ export async function GET() {
     );
   }
 
+  const gradeCodes = parseGradeCodes(request);
+  const filterByGrades = gradeCodes.length > 0;
+
   if (role === "admin") {
-    const { data: tools, error: toolsError } = await supabase
+    let query = supabase
       .from("tools")
-      .select("id, name, description, created_at, updated_at")
+      .select(
+        filterByGrades
+          ? `id, name, description, created_at, updated_at, tool_grades!inner ( grade_id, grades!inner ( code ) )`
+          : TOOLS_SELECT,
+      )
       .order("name");
+    if (filterByGrades) {
+      query = query.in("tool_grades.grades.code", gradeCodes);
+    }
+    const { data: tools, error: toolsError } = await query;
 
     if (toolsError) {
       return NextResponse.json({ error: toolsError.message }, { status: 500 });
@@ -44,16 +67,21 @@ export async function GET() {
     });
   }
 
-  // Teacher: return tools filtered by teacher_id and disabled flag
-  const { data: tools, error: toolsError } = await supabase
+  // Teacher: filter by teacher_id and disabled flag; optionally by grade codes (single query via !inner + foreignTable)
+  const teacherSelect = filterByGrades
+    ? `id, name, description, created_at, updated_at, teacher_tools!inner ( disabled, teacher_id ), tool_grades!inner ( grade_id, grades!inner ( code ) )`
+    : `id, name, description, created_at, updated_at, teacher_tools!inner ( disabled, teacher_id ), tool_grades ( grade_id, grades ( code ) )`;
+  let teacherQuery = supabase
     .from("tools")
-    .select(
-      "id, name, description, created_at, updated_at, teacher_tools!inner ( disabled, teacher_id )",
-    )
+    .select(teacherSelect)
     .eq("teacher_tools.teacher_id", profile.id)
     .or("disabled.is.null,disabled.eq.false", {
       foreignTable: "teacher_tools",
     });
+  if (filterByGrades) {
+    teacherQuery = teacherQuery.in("tool_grades.grades.code", gradeCodes);
+  }
+  const { data: tools, error: toolsError } = await teacherQuery;
 
   if (toolsError) {
     return NextResponse.json({ error: toolsError.message }, { status: 500 });

@@ -46,3 +46,7 @@ Don't do any UI updates at this time - just do the server actions and write test
 ```
 
 > The "replace teacher/tool grade level assignments" is done in a DB function. This is to ensure the delete and insert is done in a single transaction and will be applied atomically, so that we don't have partial delete or insert and inconsistent data. The Supabase client doesn't expose transaction behavior directly, but RPC works great for this.
+
+> After getting a couple steps further into the process, I would prefer to use the grade level "codes" (eg. "k", "1", "2") in my APIs instead of raw UUIDs. This will make the APIs IMMENSELY more comprehensible and debuggable. Future clients and devs will be very grateful. However, it does add an extra query in the DB functions to resolve codes for UUIDs when inserting the join tables. It also adds a new edge case where one or more of the codes may be incorrect and so selecting all grades where `code <> provided_codes` could lead to "missing" grades. Some extra error handling and checks could catch this, but I'm not going to worry about that for this exercise.
+
+> Hanlding deep relational filtering across tables seems to be a bit awkward for the Supabase client. Requires `!inner` in the select statement, which makes building the primary query statement dependent on desired filters, which makes it a bit more difficult to chain effectively. Just a quirk of the client SDK I've noticed.

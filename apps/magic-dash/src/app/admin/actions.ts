@@ -9,7 +9,7 @@ export type SetTeacherGradesResult =
 
 export async function setTeacherGrades(
   teacherId: string,
-  gradeIds: string[],
+  gradeCodes: string[],
 ): Promise<SetTeacherGradesResult> {
   const supabase = await createClient();
   const {
@@ -47,7 +47,7 @@ export async function setTeacherGrades(
 
   const { error: rpcError } = await supabase.rpc("set_teacher_grades", {
     p_teacher_id: teacherId,
-    p_grade_ids: gradeIds,
+    p_grade_codes: gradeCodes,
   });
 
   if (rpcError) {
