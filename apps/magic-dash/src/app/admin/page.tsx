@@ -1,3 +1,4 @@
+import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { fetchAdminData } from "@/lib/admin";
 import { parseGradeCodes } from "@/lib/grades";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function AdminPage({
     <TeacherList
       teachers={data?.teachers ?? []}
       organizationName={data?.organizationName}
+      filterSlot={<ListFilterButton />}
     />
   );
 }

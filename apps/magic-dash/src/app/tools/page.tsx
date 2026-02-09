@@ -1,3 +1,4 @@
+import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { parseGradeCodes } from "@/lib/grades";
 import { fetchToolsData } from "@/lib/tools";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function ToolsPage({
       teacherName={data?.teacherName}
       organizationName={data?.organizationName}
       teacherActive={data?.teacherActive}
+      filterSlot={<ListFilterButton />}
     />
   );
 }

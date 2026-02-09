@@ -1,7 +1,7 @@
 "use client";
 
-import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { Card, cn, SearchTextField } from "@magic-dash/ui";
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 type Teacher = {
@@ -14,9 +14,10 @@ type Teacher = {
 type TeacherListProps = {
   teachers: Array<Teacher>;
   organizationName: string;
+  filterSlot?: ReactNode;
 };
 
-export function TeacherList({ teachers, organizationName }: TeacherListProps) {
+export function TeacherList({ teachers, organizationName, filterSlot }: TeacherListProps) {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -53,7 +54,7 @@ export function TeacherList({ teachers, organizationName }: TeacherListProps) {
               }}
             />
           </div>
-          <ListFilterButton />
+          {filterSlot}
         </div>
       </div>
       <div className="mt-6 grid gap-4">

@@ -1,8 +1,8 @@
 "use client";
 
 import type { Tables } from "@/types/supabase";
-import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { Card, SearchTextField } from "@magic-dash/ui";
+import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 type ToolListProps = {
@@ -10,6 +10,7 @@ type ToolListProps = {
   teacherName: string;
   organizationName: string;
   teacherActive: boolean;
+  filterSlot?: ReactNode;
 };
 
 export function ToolList({
@@ -17,6 +18,7 @@ export function ToolList({
   teacherName,
   organizationName,
   teacherActive,
+  filterSlot,
 }: ToolListProps) {
   const [query, setQuery] = useState("");
 
@@ -55,7 +57,7 @@ export function ToolList({
               }}
             />
           </div>
-          <ListFilterButton />
+          {filterSlot}
         </div>
       </div>
       {!teacherActive && (

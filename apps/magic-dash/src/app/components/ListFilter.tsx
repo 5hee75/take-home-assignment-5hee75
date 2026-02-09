@@ -1,14 +1,8 @@
 "use client";
 
+import type { Grade } from "@/lib/grades";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-
-type Grade = {
-  id: string;
-  code: string;
-  display_name: string;
-  sort_order: number;
-};
 
 /** Parse the "grades" query param only. Path-agnostic. */
 export function parseGradeCodesFromUrl(
@@ -23,28 +17,17 @@ export function parseGradeCodesFromUrl(
 }
 
 type ListFilterProps = {
+  grades: Grade[];
   onApply?: () => void;
 };
 
-export function ListFilter({ onApply }: ListFilterProps) {
+export function ListFilter({ grades, onApply }: ListFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [grades, setGrades] = useState<Grade[]>([]);
   const [selectedCodes, setSelectedCodes] = useState<string[]>(() =>
     parseGradeCodesFromUrl(searchParams),
   );
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/grades")
-      .then((res) => (res.ok ? res.json() : { grades: [] }))
-      .then((data: { grades: Grade[] }) => {
-        setGrades(data.grades ?? []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, []);
 
   useEffect(() => {
     setSelectedCodes(parseGradeCodesFromUrl(searchParams));
@@ -68,10 +51,6 @@ export function ListFilter({ onApply }: ListFilterProps) {
     router.replace(url);
     onApply?.();
   }, [router, pathname, searchParams, selectedCodes, onApply]);
-
-  if (loading) {
-    return <div className="p-3 text-sm text-gray-500">Loading grades…</div>;
-  }
 
   return (
     <div className="min-w-[12rem] max-h-[32rem] overflow-y-auto p-3">
