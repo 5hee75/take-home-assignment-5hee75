@@ -1,5 +1,5 @@
 ---
-time-spent:
+time-spent: 3hr (plus test wrestling!)
 ---
 
 # Notes
@@ -52,3 +52,5 @@ Don't do any UI updates at this time - just do the server actions and write test
 > Hanlding deep relational filtering across tables seems to be a bit awkward for the Supabase client. Requires `!inner` in the select statement, which makes building the primary query statement dependent on desired filters, which makes it a bit more difficult to chain effectively. Just a quirk of the client SDK I've noticed.
 
 > I'm intentionally being sparse in UX refactor for sake of time - I think the bones are the most important part of this exercise, but I do wish I could spend more time refining the UX elements.
+
+> Was hoping to add better editing UX, as well, and add other data for the teacher editing specifically (since that was a task of another eng level). Unfortunately time got away from me so I wasn't able to tackle that, or really refine the edit UX code the way I'd like to.

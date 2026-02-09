@@ -12,14 +12,20 @@ export default function LoginPage() {
     if (!formRef.current) return;
     setLoading("login");
     const formData = new FormData(formRef.current);
-    await login(formData);
+    const result = await login(formData);
+    if ("redirectTo" in result) {
+      window.location.href = result.redirectTo;
+    }
   };
 
   const handleSignup = async () => {
     if (!formRef.current) return;
     setLoading("signup");
     const formData = new FormData(formRef.current);
-    await signup(formData);
+    const result = await signup(formData);
+    if ("redirectTo" in result) {
+      window.location.href = result.redirectTo;
+    }
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {

@@ -5,7 +5,7 @@ export const request = async (url: string) => {
   const headerList = await headers();
   const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
   const protocol = headerList.get("x-forwarded-proto") ?? "http";
-  const baseUrl = host ? `${protocol}://${host}` : "http://localhost:3000";
+  const baseUrl = host ? `${protocol}://${host}` : "http://localhost:9000";
   const cookieHeader = cookieStore
     .getAll()
     .map(({ name, value }) => `${name}=${value}`)

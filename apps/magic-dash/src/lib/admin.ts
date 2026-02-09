@@ -7,6 +7,7 @@ export type AdminData = {
     name: string;
     active: boolean;
     organization_id: string;
+    teacher_grades: Array<{ grade_id: string; grades: { code: string } | null }>;
   }>;
 };
 

@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   const teachersSelect = filterByGrades
     ? "id, name, active, organization_id, teacher_grades!inner ( grade_id, grades!inner ( code ) )"
-    : "id, name, active, organization_id";
+    : "id, name, active, organization_id, teacher_grades ( grade_id, grades ( code ) )";
   let query = supabase
     .from("teachers")
     .select(teachersSelect)
@@ -56,13 +56,21 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: teachersError.message }, { status: 500 });
   }
 
-  type TeacherRow = { id: string; name: string; active: boolean | null; organization_id: string };
+  type TeacherGrade = { grade_id: string; grades: { code: string } | null };
+  type TeacherRow = {
+    id: string;
+    name: string;
+    active: boolean | null;
+    organization_id: string;
+    teacher_grades?: TeacherGrade[] | null;
+  };
   const raw = (teachersData ?? []) as unknown as TeacherRow[];
   const teachers = raw.map((row) => ({
     id: row.id,
     name: row.name,
     active: row.active,
     organization_id: row.organization_id,
+    teacher_grades: row.teacher_grades ?? [],
   }));
 
   return NextResponse.json({

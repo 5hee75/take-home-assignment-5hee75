@@ -13,7 +13,7 @@ export default async function ToolsPage({
   const gradeCodes = parseGradeCodes(params.grades);
   const { response, data } = await fetchToolsData(gradeCodes);
 
-  if (response.status === 401) redirect("/login");
+  // if (response.status === 401) redirect("/login");
   if (!response.ok) redirect("/error");
 
   return (
@@ -22,6 +22,7 @@ export default async function ToolsPage({
       teacherName={data?.teacherName}
       organizationName={data?.organizationName}
       teacherActive={data?.teacherActive}
+      canEditGrades={data?.canEditGrades ?? false}
       filterSlot={<ListFilterButton />}
     />
   );

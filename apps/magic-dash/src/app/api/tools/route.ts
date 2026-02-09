@@ -64,6 +64,7 @@ export async function GET(request: NextRequest) {
       teacherName: "All Teachers",
       organizationName: profile.organizationName,
       teacherActive: true,
+      canEditGrades: true,
     });
   }
 
@@ -92,5 +93,6 @@ export async function GET(request: NextRequest) {
     teacherName: profile.name,
     organizationName: profile.organizationName,
     teacherActive: profile.active ?? true,
+    canEditGrades: false,
   });
 }

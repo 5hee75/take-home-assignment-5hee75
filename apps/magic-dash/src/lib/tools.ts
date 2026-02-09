@@ -4,6 +4,7 @@ export type ToolsData = {
   teacherName: string;
   organizationName: string;
   teacherActive: boolean;
+  canEditGrades: boolean;
   tools: Array<{
     id: string;
     name: string;
@@ -14,6 +15,7 @@ export type ToolsData = {
       disabled: boolean | null;
       teacher_id: string | null;
     }> | null;
+    tool_grades?: Array<{ grade_id: string; grades: { code: string } | null }>;
   }>;
 };
 
@@ -21,6 +23,7 @@ const defaultToolsData: ToolsData = {
   teacherName: "",
   organizationName: "",
   teacherActive: true,
+  canEditGrades: false,
   tools: [],
 };
 
