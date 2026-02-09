@@ -1,5 +1,6 @@
 "use client";
 
+import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { Card, cn, SearchTextField } from "@magic-dash/ui";
 import { useMemo, useState } from "react";
 
@@ -40,15 +41,20 @@ export function TeacherList({ teachers, organizationName }: TeacherListProps) {
             {teachers.length} teachers
           </p>
         </div>
-        <SearchTextField
-          name="teacher-search"
-          onSubmit={(event) => event.preventDefault()}
-          controlProps={{
-            value: query,
-            onChange: (event) => setQuery(event.currentTarget.value),
-            placeholder: "Search teachers",
-          }}
-        />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 sm:min-w-[12rem]">
+            <SearchTextField
+              name="teacher-search"
+              onSubmit={(event) => event.preventDefault()}
+              controlProps={{
+                value: query,
+                onChange: (event) => setQuery(event.currentTarget.value),
+                placeholder: "Search teachers",
+              }}
+            />
+          </div>
+          <ListFilterButton />
+        </div>
       </div>
       <div className="mt-6 grid gap-4">
         {visibleTeachers.length === 0 ? (

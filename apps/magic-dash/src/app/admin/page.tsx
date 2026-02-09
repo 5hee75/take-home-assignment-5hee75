@@ -1,10 +1,16 @@
 import { fetchAdminData } from "@/lib/admin";
+import { parseGradeCodes } from "@/lib/grades";
 import { redirect } from "next/navigation";
-import { NoAccess } from "./NoAccess";
 import { TeacherList } from "./TeacherList";
 
-export default async function AdminPage() {
-  const { response, data } = await fetchAdminData();
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ grades?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const gradeCodes = parseGradeCodes(params.grades);
+  const { response, data } = await fetchAdminData(gradeCodes);
 
   if (response.status === 401) redirect("/login");
   if (response.status === 403) redirect("/tools");

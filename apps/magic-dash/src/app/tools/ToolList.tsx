@@ -1,6 +1,7 @@
 "use client";
 
 import type { Tables } from "@/types/supabase";
+import { ListFilterButton } from "@/app/components/ListFilterButton";
 import { Card, SearchTextField } from "@magic-dash/ui";
 import { useMemo, useState } from "react";
 
@@ -18,6 +19,7 @@ export function ToolList({
   teacherActive,
 }: ToolListProps) {
   const [query, setQuery] = useState("");
+
   const normalizedQuery = query.trim().toLowerCase();
 
   const visibleTools = useMemo(() => {
@@ -41,15 +43,20 @@ export function ToolList({
             {tools.length} tools assigned
           </p>
         </div>
-        <SearchTextField
-          name="tool-search"
-          onSubmit={(event) => event.preventDefault()}
-          controlProps={{
-            value: query,
-            onChange: (event) => setQuery(event.currentTarget.value),
-            placeholder: "Search tools",
-          }}
-        />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 sm:min-w-[12rem]">
+            <SearchTextField
+              name="tool-search"
+              onSubmit={(event) => event.preventDefault()}
+              controlProps={{
+                value: query,
+                onChange: (event) => setQuery(event.currentTarget.value),
+                placeholder: "Search tools",
+              }}
+            />
+          </div>
+          <ListFilterButton />
+        </div>
       </div>
       {!teacherActive && (
         <div className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">

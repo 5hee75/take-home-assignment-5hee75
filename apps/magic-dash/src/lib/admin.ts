@@ -8,15 +8,21 @@ export type AdminData = {
     active: boolean;
     organization_id: string;
   }>;
-}
+};
 
 const defaultAdminData: AdminData = {
-  organizationName: '',
+  organizationName: "",
   teachers: [],
 };
 
-export async function fetchAdminData() {
-  const response = await request('api/admin');
-  const data: AdminData = response.ok ? await response.json() : defaultAdminData;
+export async function fetchAdminData(gradeCodes?: string[]) {
+  const url = gradeCodes?.length
+    ? `api/admin?grades=${encodeURIComponent(gradeCodes.join(","))}`
+    : "api/admin";
+  const response = await request(url);
+
+  const data: AdminData = response.ok
+    ? await response.json()
+    : defaultAdminData;
   return { response, data };
 }

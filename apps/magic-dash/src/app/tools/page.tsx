@@ -1,9 +1,16 @@
+import { parseGradeCodes } from "@/lib/grades";
 import { fetchToolsData } from "@/lib/tools";
 import { redirect } from "next/navigation";
 import { ToolList } from "./ToolList";
 
-export default async function ToolsPage() {
-  const { response, data } = await fetchToolsData();
+export default async function ToolsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ grades?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const gradeCodes = parseGradeCodes(params.grades);
+  const { response, data } = await fetchToolsData(gradeCodes);
 
   if (response.status === 401) redirect("/login");
   if (!response.ok) redirect("/error");
