@@ -28,7 +28,9 @@ describe("Admin page", () => {
       data: { organizationName: "", teachers: [] },
     });
 
-    await expect(AdminPage()).rejects.toThrow("NEXT_REDIRECT");
+    await expect(
+      AdminPage({ searchParams: Promise.resolve({}) }),
+    ).rejects.toThrow("NEXT_REDIRECT");
     expect(mockRedirect).toHaveBeenCalledWith("/tools");
   });
 });
