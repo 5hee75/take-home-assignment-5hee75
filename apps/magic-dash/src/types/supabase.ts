@@ -69,6 +69,30 @@ export type Database = {
           },
         ]
       }
+      grades: {
+        Row: {
+          code: string
+          created_at: string | null
+          display_name: string
+          id: string
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          display_name: string
+          id?: string
+          sort_order: number
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          display_name?: string
+          id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       organizations: {
         Row: {
           created_at: string | null
@@ -89,6 +113,42 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
+      }
+      teacher_grades: {
+        Row: {
+          created_at: string | null
+          grade_id: string
+          id: string
+          teacher_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          grade_id: string
+          id?: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string | null
+          grade_id?: string
+          id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_grades_grade_id_fkey"
+            columns: ["grade_id"]
+            isOneToOne: false
+            referencedRelation: "grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_grades_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       teacher_tools: {
         Row: {
@@ -170,6 +230,42 @@ export type Database = {
           },
         ]
       }
+      tool_grades: {
+        Row: {
+          created_at: string | null
+          grade_id: string
+          id: string
+          tool_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          grade_id: string
+          id?: string
+          tool_id: string
+        }
+        Update: {
+          created_at?: string | null
+          grade_id?: string
+          id?: string
+          tool_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tool_grades_grade_id_fkey"
+            columns: ["grade_id"]
+            isOneToOne: false
+            referencedRelation: "grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tool_grades_tool_id_fkey"
+            columns: ["tool_id"]
+            isOneToOne: false
+            referencedRelation: "tools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tools: {
         Row: {
           created_at: string | null
@@ -200,6 +296,14 @@ export type Database = {
     }
     Functions: {
       insert_user: { Args: { user_email: string }; Returns: string }
+      set_teacher_grades: {
+        Args: { p_grade_ids: string[]; p_teacher_id: string }
+        Returns: undefined
+      }
+      set_tool_grades: {
+        Args: { p_grade_ids: string[]; p_tool_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
@@ -305,9 +409,13 @@ export type Enums<
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName] extends infer E
+    ? E
+    : never
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions] extends infer E
+      ? E
+      : never
     : never
 
 export type CompositeTypes<
@@ -322,9 +430,13 @@ export type CompositeTypes<
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName] extends infer C
+    ? C
+    : never
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions] extends infer C
+      ? C
+      : never
     : never
 
 export const Constants = {
@@ -335,4 +447,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

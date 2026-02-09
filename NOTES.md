@@ -32,3 +32,15 @@ Ok, let's put together the plan to implement your suggestions.
 ## TASK 2
 
 > For adding grade level support, I chose to use join tables instead of simply adding a columnn to the teachers and tools tables (which would have been sufficient to meet the task as written). This allows extensible "multiple grades" options for tools, as well as teachers, and let's us define more interesting data for the grade levels themselves. For now that may just be a display name and "order", but this could be expanded to certain campuses or buildings, specific administrators or head faculty, course work, students, etc.
+
+Here is my prompt for an implemenation plan. I specifically like to work in a sequence with fullstack changes. I complete schema changes first, then I implement APIs (or server actions), then I build UI for them. I have a map of this in advance to know how it will tie in, but doing it stages let's me approach it more systematically and sometimes think outside of the scope of my single feature as to how the API can be more robust.
+
+```
+Now let's work on some new server actions that will let admins manage grade levels.
+
+I want to create an new tools/actions.ts to let admins set one or more grade levels for a single tool.  The action should accept a list of grade id's and a tool_id and create/replace any nonexisting rows and delete any other rows that weren't provided.  Make sure this is in a single transaction.
+
+Next, create a new admin/actions.ts which will let the admin set one or more grade level for a teacher.  The same logic should apply as with the tools.
+
+Don't do any UI updates at this time - just do the server actions and write tests to make sure the join tables are being managed properly.
+```
